@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciudad de Recompensas</title>
+    <style>
+        body { background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; text-align: center; overflow: hidden; }
+        .ciudad { font-size: 100px; cursor: pointer; transition: transform 0.1s; }
+        .brillo-intenso { animation: brillo 0.5s infinite alternate; }
+        @keyframes brillo { from { filter: drop-shadow(0 0 5px gold); } to { filter: drop-shadow(0 0 20px gold); } }
+        .contador { font-size: 20px; margin-top: 20px; color: #94a3b8; }
+        .pantalla-premio { display: none; position: fixed; top:0; left:0; width: 100%; height:100%; background: rgba(0,0,0,0.9); flex-direction: column; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <div id="ciudad" class="ciudad" onclick="golpear()">🏙️</div>
+    <div class="contador" id="info">Toca la ciudad para empezar</div>
+
+    <div id="pantalla-premio" class="pantalla-premio">
+        <h1 id="texto-premio">¡Ganaste!</h1>
+        <button onclick="location.reload()" style="padding: 15px; border-radius: 10px; border: none;">Cerrar</button>
+    </div>
+
+    <script>
+        let toques = 0;
+        let esMascota = Math.random() < 0.3; // 30% probabilidad de mascota
+        
+        const premios = [
+            { nombre: "1 Huevo Básico", prob: 0.07 },
+            { nombre: "3 Huevos Jubilados", prob: 0.05 },
+            { nombre: "100 Bucks", prob: 0.03 },
+            { nombre: "400 Bucks", prob: 0.02 },
+            { nombre: "1 Caja Patito", prob: 0.18 },
+            { nombre: "5 Regalos Pequeños", prob: 0.10 }
+        ];
+
+        const mascotas = ["Castor", "Alicornio", "Ballena", "Pez Dorado"];
+
+        function golpear() {
+            toques++;
+            const ciudad = document.getElementById("ciudad");
+            const info = document.getElementById("info");
+
+            if (toques === 1) ciudad.innerText = "🏚️"; // Primer golpe
+            if (toques >= 2 && toques <= 5) info.innerText = "¡La ciudad se cae! " + (5 - toques) + " toques más.";
+            
+            if (toques === 5) {
+                if (!esMascota) {
+                    revelarPremio();
+                } else {
+                    info.innerText = "¡Cuidado! Se siente algo vivo dentro... ¡4 toques más para descubrir!";
+                    ciudad.classList.add("brillo-intenso");
+                }
+            }
+
+            if (toques >= 9 && esMascota) {
+                revelarMascota();
+            }
+        }
+
+        function revelarPremio() {
+            let azar = Math.random();
+            let acumulado = 0;
+            let premioFinal = "¡Nada por esta vez!";
+            for(let p of premios) {
+                acumulado += p.prob;
+                if(azar < acumulado) { premioFinal = p.nombre; break; }
+            }
+            mostrarPantalla(premioFinal);
+        }
+
+        function revelarMascota() {
+            let mascotaFinal = mascotas[Math.floor(Math.random() * mascotas.length)];
+            mostrarPantalla("¡Una mascota legendaria! Has encontrado: " + mascotaFinal);
+        }
+
+        function mostrarPantalla(texto) {
+            document.getElementById("texto-premio").innerText = texto;
+            document.getElementById("pantalla-premio").style.display = "flex";
+        }
+    </script>
+</body>
+</html>
